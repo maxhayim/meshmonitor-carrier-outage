@@ -163,7 +163,10 @@ Run every **5 minutes**. Tests: `node --test`.
 
 ## Mesh etiquette
 
-This script follows MeshMonitor's [Bot, Script and Add-on Etiquette](https://meshmonitor.org/features/bot-etiquette). Before you turn it on, ask your local mesh group where automated messages belong.
+This script follows MeshMonitor's [Bot, Script and Add-on Etiquette](https://meshmonitor.org/features/bot-etiquette). **Before you turn it on:**
+
+1. **Check with your local mesh group.** Ask whether they want outage alerts on the mesh, and which channel they use for them. Someone may already run the same alerts: join their channel instead of adding a second copy.
+2. **Set up a channel for these alerts** if your mesh doesn't have one, for example `PublicAlert` on Meshtastic (no `#`, 11 characters at most) or `#PublicAlert` on MeshCore. People who want the alerts add the channel, and everyone else never hears them. For `--watch=home`, use a private channel for your own nodes or your local group instead: only they care about your connection.
 
 - **What it sends:** with `--watch=status`, one message when a watched status page reports a new major or critical outage, and one when it is resolved. With `--watch=home`, one when this host's internet goes down and one when it is back.
 - **Length:** each message fits in one packet: 200 bytes or less (`CO_MAX_LEN`, 120 by default on MeshCore).
