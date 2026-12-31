@@ -115,6 +115,52 @@ This tells you *your own host* saw an unusual number of connections, nothing mor
 
 ---
 
+## MeshMonitor alerts (Timer Trigger)
+
+`index.js` can also post outage alerts straight to a mesh channel from a MeshMonitor **Timer Trigger**. This mode needs no `config.json`, no MQTT and no packages (Node.js 18+). Pick what it watches with a script argument:
+
+| Script arguments | Watches | Posts |
+|---|---|---|
+| `--watch=status` | The official status pages of Cloudflare, GitHub, Google Cloud and Microsoft Azure | A new **major or critical** outage, and when it is resolved. Minor incidents and maintenance are left out. |
+| `--watch=home` | This host's own internet connection, by loading three well-known test pages | When every test page fails 3 runs in a row, and when the connection is back. The message goes out over the radio, so it still reaches the mesh while the internet is down. |
+
+Example messages:
+
+```
+🌐 OUTAGE | Cloudflare | major | Elevated errors in the Americas
+✅ RESOLVED | Cloudflare | Elevated errors in the Americas | after 45 min
+📡 INTERNET DOWN | base (AT&T) | since 2:15 PM | mesh still up
+✅ INTERNET BACK | base (AT&T) | down 40 min
+```
+
+**Mesh safety:**
+- Nothing is sent on the first run. It only records what is already active.
+- It posts only changes, never a repeating "all OK".
+- At most `CO_MAX_PER_HOUR` messages per timer per hour (default 4). Extra messages wait for a later run.
+- A status page that can't be read never counts as "resolved". An outage must be gone from two good reads in a row.
+- Use a channel your mesh set aside for alerts. See MeshMonitor's [Bot, Script and Add-on Etiquette](https://meshmonitor.org/features/bot-etiquette) page.
+
+**Not covered:** mobile carriers (AT&T, Verizon, T-Mobile) and home internet providers publish no public outage feed, so `--watch=status` can't report them. `--watch=home` tells you about your own connection only.
+
+**Settings** (MeshMonitor **Script Secrets**, all optional):
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `CO_PROVIDERS` | `cloudflare,github,gcp,azure` | Status pages to watch |
+| `CO_HOME_LABEL` | (none) | Name shown in home messages, for example `AT&T` |
+| `CO_HOME_PROBES` | Google, Cloudflare and Apple test pages | `https://` addresses for `--watch=home`, comma-separated |
+| `CO_FAIL_RUNS` / `CO_OK_RUNS` | `3` / `2` | Runs in a row before calling the connection down / back |
+| `CO_MAX_PER_HOUR` | `4` | Message cap per timer per hour (1-12) |
+| `CO_MAX_LEN` | `200`, or `120` on MeshCore | Longest message in bytes |
+| `CO_TIMEZONE` | server time | Time zone for "since" times, for example `America/New_York` |
+| `CO_DATA_DIR` | `carrier_outage_data` next to the script | Where the sent-alert record is kept |
+
+Add `--instance=NAME` when two timers run the same watch (for example one on Meshtastic and one on MeshCore), so each keeps its own record. Add `--dry-run` to see what is active right now without recording anything.
+
+Run every **5 minutes**. Tests: `node --test`.
+
+---
+
 ## MQTT (optional for `index.js`, required for `aggregator.js`)
 
 `index.js` can run standalone (MQTT disabled, JSON on stdout) or publish to MQTT. If `mqtt.enabled` is `true` in `config.json` but the `mqtt` package isn't installed, it logs a warning and falls back to stdout output rather than crashing.
