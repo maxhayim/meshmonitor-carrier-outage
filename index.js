@@ -3,6 +3,7 @@
 //   name: Carrier Outage (Node Probe)
 //   emoji: 📡
 //   language: JavaScript
+//   version: 1.3.0
 'use strict';
 
 const fs = require('fs');

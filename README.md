@@ -161,6 +161,19 @@ Run every **5 minutes**. Tests: `node --test`.
 
 ---
 
+## Mesh etiquette
+
+This script follows MeshMonitor's [Bot, Script and Add-on Etiquette](https://meshmonitor.org/features/bot-etiquette). Before you turn it on, ask your local mesh group where automated messages belong.
+
+- **What it sends:** with `--watch=status`, one message when a watched status page reports a new major or critical outage, and one when it is resolved. With `--watch=home`, one when this host's internet goes down and one when it is back.
+- **Length:** each message fits in one packet: 200 bytes or less (`CO_MAX_LEN`, 120 by default on MeshCore).
+- **Where:** `--watch=status` on an agreed alerts channel (for example `PublicAlert` / `#PublicAlert`). `--watch=home` on a private channel for your own nodes or your local group, since only you care about your connection. Never the default public channel (Meshtastic LongFast primary, MeshCore Public) unless your mesh says it's fine.
+- **Timer interval:** every 5 minutes. It checks that often but sends only on a change; most runs send nothing.
+- **Cooldown:** Timer Triggers have no cooldown, so the script caps itself at `CO_MAX_PER_HOUR` messages per timer per hour (default 4).
+- **When it has nothing to say** (no new alert, a feed is down, bad input), it sends nothing. Errors go to the log, never to the mesh.
+
+---
+
 ## MQTT (optional for `index.js`, required for `aggregator.js`)
 
 `index.js` can run standalone (MQTT disabled, JSON on stdout) or publish to MQTT. If `mqtt.enabled` is `true` in `config.json` but the `mqtt` package isn't installed, it logs a warning and falls back to stdout output rather than crashing.
